@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Vocabulary Mastery - Nguyễn Văn Thắng</title>
+    <style>
+        :root {
+            --primary-color: #4338ca;
+            --success-color: #10b981;
+            --error-color: #f43f5e;
+            --bg-color: #eef2ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding-top: 80px;
+            padding-bottom: 250px; /* Tăng khoảng trống cho Word Bank */
+            overflow-x: hidden;
+        }
+
+        /* Fixed Header */
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: #ffffff;
+            border-bottom: 4px solid var(--primary-color);
+            text-align: center;
+            padding: 15px;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header b { color: var(--primary-color); font-size: 1.2rem; }
+        .header a { color: #f59e0b; text-decoration: none; border-bottom: 2px solid; }
+
+        .container { max-width: 900px; margin: auto; padding: 20px; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 8px 15px rgba(67, 56, 202, 0.3);
+        }
+
+        .exercise-content { display: none; animation: fadeIn 0.5s; }
+        .exercise-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Câu hỏi */
+        .sentence {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-size: 1.1rem;
+            border-left: 6px solid #cbd5e1;
+            line-height: 1.8;
+            transition: 0.3s;
+        }
+        .sentence.solved { border-left-color: var(--success-color); background: #f0fdf4; }
+
+        .drop-zone {
+            display: inline-block;
+            min-width: 140px;
+            height: 32px;
+            border-bottom: 2px dashed #94a3b8;
+            margin: 0 5px;
+            vertical-align: middle;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .drop-zone.over { background: #e0e7ff; border-radius: 5px; }
+        .drop-zone.correct { border: none; color: var(--success-color); border-bottom: 2px solid var(--success-color); }
+
+        /* Word Bank Fixed */
+        .word-bank-container {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            padding: 15px 20px 25px 20px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.1);
+            z-index: 999;
+            border-radius: 25px 25px 0 0;
+        }
+        .word-bank-title {
+            text-align: center;
+            display: block;
+            font-weight: bold;
+            color: #64748b;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .word-bank { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            justify-content: center;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .draggable-word {
+            padding: 8px 16px;
+            background: #fff;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 10px;
+            cursor: grab;
+            font-weight: bold;
+            box-shadow: 0 3px 0 var(--primary-color);
+            transition: 0.1s;
+            user-select: none;
+            font-size: 0.95rem;
+        }
+        .draggable-word:active { transform: translateY(2px); box-shadow: none; }
+        .draggable-word.used { opacity: 0.2; pointer-events: none; filter: grayscale(1); box-shadow: none; }
+
+        /* Explanation Box */
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #d1fae5;
+            font-size: 0.95rem;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .syn-tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .score-board {
+            text-align: center; margin-bottom: 20px;
+            font-size: 1.5rem; font-weight: bold;
+        }
+        
+        .spacer { height: 120px; }
+    </style>
+</head>
+<body>
+
+<audio id="snd-correct" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+<audio id="snd-wrong" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+<audio id="snd-win" src="https://assets.mixkit.co/active_storage/sfx/1433/1433-preview.mp3"></audio>
+
+<div class="header">
+    <b>Nguyễn Văn Thắng - Fb:</b> <a href="https://www.facebook.com/nvtielts/" target="_blank">facebook.com/nvtielts/</a>
+</div>
+
+<div class="container">
+    <div class="score-board">🏆 Score: <span id="current-score">0</span></div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showEx(1)">Bài Tập 1</button>
+        <button class="tab-btn" onclick="showEx(2)">Bài Tập 2</button>
+        <button class="tab-btn" onclick="showEx(3)">Bài Tập 3</button>
+        <button class="tab-btn" onclick="showEx(4)">Bài Tập 4</button>
+    </div>
+
+    <div id="ex1" class="exercise-content active">
+        <div class="sentence" data-answer="crisis">1. The country is currently facing an economic <div class="drop-zone"></div>.</div>
+        <div class="sentence" data-answer="ventilation">2. Proper <div class="drop-zone"></div> is essential to maintain good air quality indoors.</div>
+        <div class="sentence" data-answer="capacity">3. The hall has a seating <div class="drop-zone"></div> of 500 people.</div>
+        <div class="sentence" data-answer="reliance">4. There is a growing <div class="drop-zone"></div> on digital devices in modern society.</div>
+        <div class="sentence" data-answer="squander">5. Many young people <div class="drop-zone"></div> their time on unproductive activities.</div>
+        <div class="sentence" data-answer="ingenious">6. The invention was an <div class="drop-zone"></div> solution to a long-standing problem.</div>
+        <div class="sentence" data-answer="solely">7. This decision should not be based <div class="drop-zone"></div> on emotions.</div>
+        <div class="sentence" data-answer="culmination">8. Winning the championship was the <div class="drop-zone"></div> of years of hard training.</div>
+        <div class="sentence" data-answer="gadget">9. He bought a new <div class="drop-zone"></div> that can track his daily physical activity.</div>
+        <div class="sentence" data-answer="entirely">10. The project was <div class="drop-zone"></div> funded by private investors.</div>
+    </div>
+
+    <div id="ex2" class="exercise-content">
+        <div class="sentence" data-answer="exceed">1. The company warned that expenses should not <div class="drop-zone"></div> the allocated budget.</div>
+        <div class="sentence" data-answer="culmination">2. His success was the <div class="drop-zone"></div> of years of hard work and dedication.</div>
+        <div class="sentence" data-answer="reliance">3. Many people have developed a heavy <div class="drop-zone"></div> on technology in their daily lives.</div>
+        <div class="sentence" data-answer="ventilation">4. The building lacks proper <div class="drop-zone"></div>, making it uncomfortable during the summer.</div>
+        <div class="sentence" data-answer="crisis">5. The country is currently facing an economic <div class="drop-zone"></div> that requires urgent action.</div>
+        <div class="sentence" data-answer="ingenious">6. She came up with an <div class="drop-zone"></div> solution to solve the complex problem.</div>
+        <div class="sentence" data-answer="excessive">7. Spending <div class="drop-zone"></div> amounts of time on social media can negatively affect productivity.</div>
+        <div class="sentence" data-answer="squander">8. He tends to <div class="drop-zone"></div> his money on unnecessary luxury items.</div>
+        <div class="sentence" data-answer="capacity">9. The stadium has a seating <div class="drop-zone"></div> of over 50,000 people.</div>
+        <div class="sentence" data-answer="solely">10. This decision should not be based <div class="drop-zone"></div> on financial considerations.</div>
+        <div class="sentence" data-answer="entirely">11. The success of the project depends <div class="drop-zone"></div> on teamwork and communication.</div>
+        <div class="sentence" data-answer="widespread">12. Air pollution has become a <div class="drop-zone"></div> problem in many major cities.</div>
+        <div class="sentence" data-answer="aggressive">13. The company adopted an <div class="drop-zone"></div> marketing strategy to dominate the market.</div>
+        <div class="sentence" data-answer="relentless">14. The region experienced <div class="drop-zone"></div> rainfall for several days, causing floods.</div>
+        <div class="sentence" data-answer="entirely">15. This apartment is fully furnished and <div class="drop-zone"></div> ready for use.</div>
+        <div class="sentence" data-answer="contemporary">16. The design reflects a <div class="drop-zone"></div> style that appeals to young people.</div>
+        <div class="sentence" data-answer="habitable">17. Scientists are searching for planets that are potentially <div class="drop-zone"></div> for human life.</div>
+    </div>
+
+    <div id="ex3" class="exercise-content">
+        <div class="sentence" data-answer="substantial">1. The company made a <div class="drop-zone"></div> profit after expanding into international markets.</div>
+        <div class="sentence" data-answer="steer clear of">2. It is wise to <div class="drop-zone"></div> negative influences if you want to stay focused.</div>
+        <div class="sentence" data-answer="sophisticated">3. This software uses highly <div class="drop-zone"></div> algorithms to analyze data efficiently.</div>
+        <div class="sentence" data-answer="advocate">4. Many experts <div class="drop-zone"></div> stricter laws to protect the environment.</div>
+        <div class="sentence" data-answer="epidemic">5. The country is struggling to control an <div class="drop-zone"></div> of infectious diseases.</div>
+        <div class="sentence" data-answer="frightening">6. The rapid spread of the virus was both alarming and <div class="drop-zone"></div>.</div>
+        <div class="sentence" data-answer="ingenious">7. He proposed an <div class="drop-zone"></div> solution that saved both time and money.</div>
+        <div class="sentence" data-answer="dementia">8. The number of elderly people suffering from <div class="drop-zone"></div> is increasing worldwide.</div>
+        <div class="sentence" data-answer="outbreak">9. A sudden <div class="drop-zone"></div> of violence led to widespread panic in the city.</div>
+        <div class="sentence" data-answer="prosperous">10. Over the past decade, the region has become increasingly <div class="drop-zone"></div>.</div>
+    </div>
+
+    <div id="ex4" class="exercise-content">
+        <div class="sentence" data-answer="generate">1. The new policy is expected to <div class="drop-zone"></div> significant economic growth.</div>
+        <div class="sentence" data-answer="substantial">2. The company has made <div class="drop-zone"></div> investments in renewable energy.</div>
+        <div class="sentence" data-answer="frightening">3. Climate change presents a <div class="drop-zone"></div> threat to the future of humanity.</div>
+        <div class="sentence" data-answer="sophisticated">4. The device uses highly <div class="drop-zone"></div> technology to ensure accuracy.</div>
+        <div class="sentence" data-answer="ingenious">5. He came up with an <div class="drop-zone"></div> way to solve the problem efficiently.</div>
+        <div class="sentence" data-answer="dementia">6. The number of elderly people suffering from <div class="drop-zone"></div> is increasing rapidly.</div>
+        <div class="sentence" data-answer="epidemic">7. The country is facing an <div class="drop-zone"></div> of infectious diseases.</div>
+        <div class="sentence" data-answer="outbreak">8. A sudden <div class="drop-zone"></div> of violence shocked the entire community.</div>
+        <div class="sentence" data-answer="prosperous">9. After years of development, the region has become economically <div class="drop-zone"></div>.</div>
+        <div class="sentence" data-answer="steer clear of">10. You should <div class="drop-zone"></div> bad influences if you want to succeed.</div>
+        <div class="sentence" data-answer="advocate">11. Many scientists <div class="drop-zone"></div> stricter environmental regulations.</div>
+        <div class="sentence" data-answer="comparable">12. The results of this study are <div class="drop-zone"></div> to those conducted in Europe.</div>
+        <div class="sentence" data-answer="sufficient">13. This amount of food is <div class="drop-zone"></div> to feed a large family.</div>
+        <div class="sentence" data-answer="harsh">14. The refugees had to survive under extremely <div class="drop-zone"></div> conditions.</div>
+        <div class="sentence" data-answer="prestige">15. The university has a long history and enjoys great <div class="drop-zone"></div> worldwide.</div>
+    </div>
+
+    <div class="spacer"></div>
+</div>
+
+<div class="word-bank-container">
+    <span class="word-bank-title">KÉO TỪ VÀO CHỖ TRỐNG</span>
+    <div id="word-bank" class="word-bank"></div>
+</div>
+
+<script>
+    // TỪ ĐIỂN MỞ RỘNG VỚI NHIỀU SYNONYMS
+    const vocabData = {
+        "ingenious": { ipa: "/ɪnˈdʒiː.ni.əs/", vn: "Khéo léo, tài tình", syn: ["clever", "brilliant", "creative", "innovative", "resourceful"] },
+        "culmination": { ipa: "/ˌkʌl.mɪˈneɪ.ʃən/", vn: "Đỉnh điểm, kết quả cuối cùng", syn: ["climax", "peak", "pinnacle", "zenith", "conclusion"] },
+        "crisis": { ipa: "/ˈkraɪ.sɪs/", vn: "Cuộc khủng hoảng", syn: ["emergency", "catastrophe", "critical situation", "predicament"] },
+        "gadget": { ipa: "/ˈɡædʒ.ɪt/", vn: "Thiết bị, công cụ nhỏ", syn: ["device", "appliance", "instrument", "tool", "contraption"] },
+        "squander": { ipa: "/ˈskwɒn.dər/", vn: "Lãng phí", syn: ["waste", "misuse", "dissipate", "throw away", "lavish"] },
+        "capacity": { ipa: "/kəˈpæs.ə.ti/", vn: "Sức chứa, khả năng", syn: ["volume", "ability", "potential", "capability", "extent"] },
+        "reliance": { ipa: "/rɪˈlaɪ.əns/", vn: "Sự phụ thuộc", syn: ["dependence", "trust", "confidence", "bank on"] },
+        "solely": { ipa: "/ˈsoʊl.li/", vn: "Duy nhất, chỉ", syn: ["only", "exclusively", "entirely", "merely", "purely"] },
+        "entirely": { ipa: "/ɪnˈtaɪə.li/", vn: "Hoàn toàn", syn: ["completely", "totally", "fully", "wholly", "absolutely"] },
+        "ventilation": { ipa: "/ˌven.tɪˈleɪ.ʃən/", vn: "Sự thông gió", syn: ["airing", "airflow", "aeration", "freshening"] },
+        "excessive": { ipa: "/ekˈses.ɪv/", vn: "Quá mức", syn: ["extreme", "disproportionate", "exorbitant", "immoderate"] },
+        "exceed": { ipa: "/ɪkˈsiːd/", vn: "Vượt quá", syn: ["surpass", "go beyond", "outdo", "outstrip", "excel"] },
+        "widespread": { ipa: "/ˌwaɪdˈspred/", vn: "Lan rộng, phổ biến", syn: ["common", "prevalent", "extensive", "ubiquitous", "pervasive"] },
+        "relentless": { ipa: "/rɪˈlent.ləs/", vn: "Không ngừng nghỉ, gay gắt", syn: ["persistent", "continuous", "unceasing", "unremitting", "ruthless"] },
+        "aggressive": { ipa: "/əˈɡres.ɪv/", vn: "Quyết liệt, hung hăng", syn: ["forceful", "vigorous", "hostile", "assertive", "combative"] },
+        "contemporary": { ipa: "/kənˈtem.pə.rer.i/", vn: "Đương đại, hiện đại", syn: ["modern", "current", "present-day", "latest"] },
+        "habitable": { ipa: "/ˈhæb.ɪ.tə.bəl/", vn: "Có thể ở được", syn: ["livable", "occupiable", "fit to live in"] },
+        "substantial": { ipa: "/səbˈstæn.ʃəl/", vn: "Đáng kể, lớn", syn: ["significant", "considerable", "sizeable", "meaningful", "major"] },
+        "frightening": { ipa: "/ˈfraɪ.tən.ɪŋ/", vn: "Đáng sợ", syn: ["scary", "terrifying", "alarming", "intimidating", "daunting"] },
+        "sophisticated": { ipa: "/səˈfɪs.tɪ.keɪ.tɪd/", vn: "Tinh vi, phức tạp", syn: ["complex", "advanced", "elaborate", "intricate", "highly developed"] },
+        "dementia": { ipa: "/dɪˈmen.ʃə/", vn: "Chứng sa sút trí tuệ", syn: ["mental decline", "cognitive impairment", "Alzheimer's"] },
+        "epidemic": { ipa: "/ˌep.ɪˈdem.ɪk/", vn: "Bệnh dịch, sự lan truyền", syn: ["outbreak", "pandemic", "plague", "scourge"] },
+        "outbreak": { ipa: "/ˈaʊt.breɪk/", vn: "Sự bùng phát", syn: ["eruption", "flare-up", "surge", "sudden appearance"] },
+        "prosperous": { ipa: "/ˈprɒs.pər.əs/", vn: "Thịnh vượng", syn: ["wealthy", "affluent", "successful", "flourishing", "thriving"] },
+        "steer clear of": { ipa: "/stɪər klɪər əv/", vn: "Tránh xa", syn: ["avoid", "shun", "evade", "keep away from"] },
+        "advocate": { ipa: "/ˈæd.və.keɪt/", vn: "Ủng hộ, biện hộ", syn: ["support", "recommend", "champion", "proponent", "uphold"] },
+        "generate": { ipa: "/ˈdʒen.ə.reɪt/", vn: "Tạo ra", syn: ["produce", "create", "yield", "cause", "engender"] },
+        "comparable": { ipa: "/ˈkɒm.pər.ə.bəl/", vn: "Tương đương, có thể so sánh", syn: ["similar", "equivalent", "akin", "proportional"] },
+        "sufficient": { ipa: "/səˈfɪʃ.ənt/", vn: "Đầy đủ", syn: ["enough", "adequate", "ample", "plenty"] },
+        "harsh": { ipa: "/hɑːrʃ/", vn: "Khắc nghiệt", syn: ["severe", "cruel", "stern", "stringent", "rough"] },
+        "prestige": { ipa: "/presˈtiːʒ/", vn: "Uy tín, thanh thế", syn: ["reputation", "status", "stature", "fame", "influence"] }
+    };
+
+    const exWords = [
+        ["ingenious", "culmination", "crisis", "gadget", "squander", "capacity", "reliance", "solely", "entirely", "ventilation"],
+        ["excessive", "exceed", "ingenious", "culmination", "crisis", "gadget", "squander", "capacity", "reliance", "solely", "entirely", "ventilation", "widespread", "relentless", "aggressive", "contemporary", "habitable"],
+        ["substantial", "frightening", "sophisticated", "ingenious", "dementia", "epidemic", "outbreak", "prosperous", "steer clear of", "advocate"],
+        ["generate", "substantial", "frightening", "sophisticated", "ingenious", "dementia", "epidemic", "outbreak", "prosperous", "steer clear of", "advocate", "comparable", "sufficient", "harsh", "prestige"]
+    ];
+
+    let currentScore = 0;
+
+    function showEx(n) {
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === n - 1));
+        document.querySelectorAll('.exercise-content').forEach((c, i) => c.classList.toggle('active', i === n - 1));
+        renderWordBank(n - 1);
+    }
+
+    function renderWordBank(idx) {
+        const bank = document.getElementById('word-bank');
+        bank.innerHTML = '';
+        const uniqueWords = [...new Set(exWords[idx])];
+        const shuffled = uniqueWords.sort(() => Math.random() - 0.5);
+        
+        shuffled.forEach(word => {
+            const div = document.createElement('div');
+            div.className = 'draggable-word';
+            div.draggable = true;
+            div.innerText = word;
+            div.id = `w-${word}-${Math.random()}`;
+            div.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text', word);
+                e.dataTransfer.setData('id', div.id);
+            });
+            bank.appendChild(div);
+        });
+        initDropZones();
+    }
+
+    function initDropZones() {
+        const activeEx = document.querySelector('.exercise-content.active');
+        const zones = activeEx.querySelectorAll('.drop-zone');
+        zones.forEach(zone => {
+            zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+            zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+            zone.addEventListener('drop', handleDrop);
+        });
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        const zone = e.target;
+        zone.classList.remove('over');
+        const droppedWord = e.dataTransfer.getData('text');
+        const sourceId = e.dataTransfer.getData('id');
+        const correctWord = zone.closest('.sentence').dataset.answer;
+
+        if (droppedWord === correctWord) {
+            zone.innerText = droppedWord;
+            zone.classList.add('correct');
+            zone.closest('.sentence').classList.add('solved');
+            document.getElementById(sourceId).classList.add('used');
+            playSound('correct');
+            currentScore++;
+            document.getElementById('current-score').innerText = currentScore;
+            showInfo(zone.closest('.sentence'), droppedWord);
+            
+            const remaining = document.querySelector('.exercise-content.active').querySelectorAll('.drop-zone:not(.correct)');
+            if(remaining.length === 0) playSound('win');
+        } else {
+            playSound('wrong');
+        }
+    }
+
+    function showInfo(parent, word) {
+        const info = vocabData[word];
+        if(!info) return;
+        const div = document.createElement('div');
+        div.className = 'explanation';
+        div.style.display = 'block';
+        
+        const synHtml = info.syn.map(s => `<span class="syn-tag">${s}</span>`).join('');
+        
+        div.innerHTML = `
+            <div style="margin-bottom: 5px;">
+                <b style="color:var(--primary-color); text-transform:uppercase;">${word}</b> 
+                <span style="color:#64748b; font-style:italic; margin-left:10px;">${info.ipa}</span>
+            </div>
+            <div style="margin-bottom: 8px;"><b>Nghĩa:</b> ${info.vn}</div>
+            <div><b>Từ đồng nghĩa:</b></div>
+            <div style="margin-top:5px;">${synHtml}</div>
+        `;
+        parent.appendChild(div);
+    }
+
+    function playSound(id) {
+        const s = document.getElementById('snd-' + id);
+        s.currentTime = 0;
+        s.play().catch(e => {});
+    }
+
+    // Auto scroll when dragging
+    window.addEventListener('dragover', e => {
+        if (e.clientY < 100) window.scrollBy(0, -15);
+        if (window.innerHeight - e.clientY < 100) window.scrollBy(0, 15);
+    });
+
+    showEx(1);
+</script>
+</body>
+</html>
